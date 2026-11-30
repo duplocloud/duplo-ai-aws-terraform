@@ -19,7 +19,7 @@ locals {
     storage_class_name                         = var.storage_class_name
     helpdesk_dns                               = var.helpdesk_dns
     helpdesk_xterm_dns                         = var.helpdesk_xterm_dns
-    infra_region                               = data.aws_region.current.name
+    infra_region                               = data.aws_region.current.region
     certificate_arn                            = var.certificate_arn
     alb_sg_id                                  = var.alb_sg_id
     public_subnet_ids                          = join(",", var.public_subnet_ids)
@@ -141,9 +141,11 @@ resource "helm_release" "helpdesk" {
     }
   }
 
+  # The chart's first-run setup checks which Claude models answer, so Anthropic's use case form goes in first.
   depends_on = [
     kubernetes_namespace.this,
-    kubernetes_service_account_v1.bedrock_subscription
+    kubernetes_service_account_v1.bedrock_subscription,
+    aws_bedrock_use_case_for_model_access.this,
   ]
 }
 

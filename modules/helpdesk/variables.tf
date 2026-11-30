@@ -297,3 +297,48 @@ variable "slack_app_portals" {
   default     = ""
   nullable    = false
 }
+
+# Anthropic's use case form for Amazon Bedrock (first-time use). Anthropic requires it once per AWS account (or once
+# at the Organization's management account) before its Claude models answer. It is submitted to AWS from this account.
+
+variable "use_case_company_name" {
+  description = "Your company's name, for Anthropic's use case form in Amazon Bedrock. Empty: the form is not submitted."
+  type        = string
+  default     = ""
+  nullable    = false
+}
+
+variable "use_case_company_website" {
+  description = "Your company's website, like https://example.com, for Anthropic's use case form in Amazon Bedrock."
+  type        = string
+  default     = ""
+  nullable    = false
+}
+
+variable "use_case_industry" {
+  description = "Your company's industry, such as Technology, Financial Services or Healthcare, for Anthropic's use case form."
+  type        = string
+  default     = ""
+  nullable    = false
+}
+
+variable "use_case_description" {
+  description = "How you'll use Claude, for Anthropic's use case form in Amazon Bedrock."
+  type        = string
+  default     = "DuploCloud AI: an AI DevOps assistant for our own engineers. It works tickets about our cloud infrastructure: troubleshooting, summarizing issues, and generating infrastructure code and documentation."
+  nullable    = false
+}
+
+variable "use_case_intended_users" {
+  description = "Who will use Claude, as Anthropic's use case form codes it (\"0\": your own employees)."
+  type        = string
+  default     = "0"
+  nullable    = false
+}
+
+variable "bedrock_use_case_on_file" {
+  description = "Set by Cloud Setup: the account already has Anthropic's use case form, so it is not submitted again."
+  type        = bool
+  default     = false
+  nullable    = false
+}

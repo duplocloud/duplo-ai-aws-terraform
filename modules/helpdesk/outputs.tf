@@ -71,3 +71,13 @@ output "agent_bedrock_policy" {
   description = "Permissions policy of the agent's own (fallback) Bedrock role"
   value       = aws_iam_policy.helpdesk_agent_bedrock.policy
 }
+
+output "bedrock_use_case_submitted" {
+  description = "Whether this apply submits Anthropic's use case form for Amazon Bedrock"
+  value       = length(aws_bedrock_use_case_for_model_access.this) == 1
+}
+
+output "bedrock_use_case_form_data" {
+  description = "The use case form submitted to AWS (JSON), or null when it is not submitted"
+  value       = one(aws_bedrock_use_case_for_model_access.this[*].form_data)
+}

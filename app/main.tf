@@ -130,6 +130,13 @@ module "helpdesk" {
   slack_helpdesk_default_workspace     = try(var.helpdesk.values.slack_helpdesk_default_workspace, null)
   slack_app_portals                    = try(var.helpdesk.values.slack_app_portals, null)
 
+  use_case_company_name    = try(var.helpdesk.values.use_case_company_name, null)
+  use_case_company_website = try(var.helpdesk.values.use_case_company_website, null)
+  use_case_industry        = try(var.helpdesk.values.use_case_industry, null)
+  use_case_description     = try(var.helpdesk.values.use_case_description, null)
+  use_case_intended_users  = try(var.helpdesk.values.use_case_intended_users, null)
+  bedrock_use_case_on_file = try(var.helpdesk.values.bedrock_use_case_on_file, null)
+
   # The ALB controller, EFS CSI driver and storage classes must exist first.
   depends_on = [module.addons]
 }
