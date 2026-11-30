@@ -141,9 +141,11 @@ resource "helm_release" "helpdesk" {
     }
   }
 
+  # The chart's first-run setup checks which Claude models answer, so Anthropic's use case form goes in first.
   depends_on = [
     kubernetes_namespace.this,
-    kubernetes_service_account_v1.bedrock_subscription
+    kubernetes_service_account_v1.bedrock_subscription,
+    aws_bedrock_use_case_for_model_access.this,
   ]
 }
 
