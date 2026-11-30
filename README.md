@@ -64,7 +64,9 @@ submits it with `aws_bedrock_use_case_for_model_access` (AWS provider 6.73 or la
 The details are submitted to AWS from your account. AWS keeps one form per account: it refuses a different one, and
 a form can't be changed or deleted (`destroy` only removes it from the state). The data source fails when an account
 has no form, so this repo can't detect one by itself. Cloud Setup reads the account's form before planning and sets
-`bedrock_use_case_on_file`. Outside Cloud Setup, set it to `true` when the account already has a form. Applying the
+`bedrock_use_case_on_file`, except for the form this deployment submitted (the `bedrock_use_case_submitted` output), which
+stays managed. Later changes to these values are ignored, since AWS can't change a submitted form. Outside Cloud Setup, set
+`bedrock_use_case_on_file` to `true` when the account already has a form. Applying the
 form needs `bedrock:PutUseCaseForModelAccess` (and `bedrock:GetUseCaseForModelAccess` to read it back).
 
 ## Inputs

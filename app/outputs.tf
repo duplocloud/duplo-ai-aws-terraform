@@ -43,3 +43,8 @@ output "llm_bedrock_role_arn" {
   description = "IAM role ARN the backend assumes for Bedrock (first-run setup's LLM provider)"
   value       = module.helpdesk.llm_bedrock_role_arn
 }
+
+output "bedrock_use_case_submitted" {
+  description = "Whether this deployment submits Anthropic's use case form for Amazon Bedrock; Cloud Setup reads it to keep managing that form"
+  value       = module.helpdesk.bedrock_use_case_submitted
+}

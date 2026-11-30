@@ -113,6 +113,10 @@ run "submits_when_named_and_not_on_file" {
     error_message = "the use case form should be submitted when a company is named and none is on file"
   }
   assert {
+    condition     = output.bedrock_use_case_submitted
+    error_message = "the app root must report the submitted form, so Cloud Setup keeps managing it on later plans"
+  }
+  assert {
     condition = jsondecode(module.helpdesk.bedrock_use_case_form_data) == {
       companyName         = "Acme"
       companyWebsite      = "https://acme.example.com"
@@ -145,6 +149,10 @@ run "skips_when_on_file" {
   assert {
     condition     = !module.helpdesk.bedrock_use_case_submitted
     error_message = "the use case form must not be submitted when the account already has one"
+  }
+  assert {
+    condition     = !output.bedrock_use_case_submitted
+    error_message = "the app root must report that no form was submitted"
   }
 }
 

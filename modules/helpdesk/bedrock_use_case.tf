@@ -12,4 +12,9 @@ resource "aws_bedrock_use_case_for_model_access" "this" {
     otherIndustryOption = ""
     useCases            = var.use_case_description
   })
+
+  # AWS can't change a form once submitted, so later edits to these values are ignored rather than planned.
+  lifecycle {
+    ignore_changes = [form_data]
+  }
 }
