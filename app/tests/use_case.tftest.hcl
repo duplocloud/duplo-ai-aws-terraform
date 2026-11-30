@@ -206,3 +206,91 @@ run "accepts_https_website" {
     }
   }
 }
+
+run "skips_when_company_is_blank" {
+  command = plan
+
+  variables {
+    helpdesk = {
+      mode = "create"
+      values = {
+        login_method             = "local"
+        local_admin_email        = "admin@example.com"
+        use_case_company_name    = "  "
+        use_case_company_website = "https://acme.example.com"
+        use_case_industry        = "Technology"
+      }
+    }
+  }
+
+  assert {
+    condition     = !module.helpdesk.bedrock_use_case_submitted
+    error_message = "a blank company name must not submit a form AWS would keep for good"
+  }
+}
+
+run "rejects_company_without_website" {
+  command = plan
+
+  variables {
+    helpdesk = {
+      mode   = "create"
+      values = { login_method = "local", local_admin_email = "admin@example.com", use_case_company_name = "Acme", use_case_industry = "Technology" }
+    }
+  }
+
+  expect_failures = [var.helpdesk]
+}
+
+run "rejects_company_without_industry" {
+  command = plan
+
+  variables {
+    helpdesk = {
+      mode   = "create"
+      values = { login_method = "local", local_admin_email = "admin@example.com", use_case_company_name = "Acme", use_case_company_website = "https://acme.example.com", use_case_industry = " " }
+    }
+  }
+
+  expect_failures = [var.helpdesk]
+}
+
+# A submitted form can't be changed, so later edits must plan no change to it.
+run "submitted_form" {
+  command = apply
+
+  variables {
+    helpdesk = {
+      mode = "create"
+      values = {
+        login_method             = "local"
+        local_admin_email        = "admin@example.com"
+        use_case_company_name    = "Acme"
+        use_case_company_website = "https://acme.example.com"
+        use_case_industry        = "Technology"
+      }
+    }
+  }
+}
+
+run "edits_after_submission_are_ignored" {
+  command = plan
+
+  variables {
+    helpdesk = {
+      mode = "create"
+      values = {
+        login_method             = "local"
+        local_admin_email        = "admin@example.com"
+        use_case_company_name    = "Acme Renamed"
+        use_case_company_website = "https://renamed.example.com"
+        use_case_industry        = "Retail"
+      }
+    }
+  }
+
+  assert {
+    condition     = jsondecode(module.helpdesk.bedrock_use_case_form_data).companyName == "Acme"
+    error_message = "an edited company name must not plan a change to the submitted form (AWS refuses it)"
+  }
+}

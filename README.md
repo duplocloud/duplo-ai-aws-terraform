@@ -55,8 +55,8 @@ submits it with `aws_bedrock_use_case_for_model_access` (AWS provider 6.73 or la
 | Key | Default | Form field |
 |---|---|---|
 | `use_case_company_name` | `""` (form not submitted) | `companyName` |
-| `use_case_company_website` | `""` | `companyWebsite`; must look like `https://example.com` |
-| `use_case_industry` | `""` | `industryOption`, such as `Technology` |
+| `use_case_company_website` | `""` | `companyWebsite`; must look like `https://example.com`. Required with a company name |
+| `use_case_industry` | `""` | `industryOption`, such as `Technology`. Required with a company name |
 | `use_case_description` | a description of DuploCloud AI's use | `useCases` |
 | `use_case_intended_users` | `"0"` (your own employees) | `intendedUsers` |
 | `bedrock_use_case_on_file` | `false` | Set by Cloud Setup when the account already has a form; the form is then not submitted |

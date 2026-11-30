@@ -68,6 +68,14 @@ variable "helpdesk" {
     condition     = can(regex("^(https://[A-Za-z0-9-]+([.][A-Za-z0-9-]+)+/?)?$", try(var.helpdesk.values.use_case_company_website, "")))
     error_message = "helpdesk.values.use_case_company_website must look like https://example.com."
   }
+
+  validation {
+    condition = trimspace(try(var.helpdesk.values.use_case_company_name, "")) == "" || (
+      trimspace(try(var.helpdesk.values.use_case_company_website, "")) != "" &&
+      trimspace(try(var.helpdesk.values.use_case_industry, "")) != ""
+    )
+    error_message = "helpdesk.values.use_case_company_website and use_case_industry are required with use_case_company_name: AWS keeps a submitted use case form for good."
+  }
 }
 
 variable "secrets" {
