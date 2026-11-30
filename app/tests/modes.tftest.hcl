@@ -10,7 +10,7 @@ mock_provider "aws" {
     defaults = { account_id = "123456789012" }
   }
   mock_data "aws_region" {
-    defaults = { name = "us-east-1" }
+    defaults = { region = "us-east-1" }
   }
   mock_data "aws_eks_cluster_auth" {
     defaults = { token = "mock-token" }

@@ -46,6 +46,27 @@ The `app` root installs the DuploCloud AI Helm chart, which is still published a
 at the version set by `helpdesk.values.chart_version`. The chart's source is at
 [github.com/duplocloud/duplo-ai-helm](https://github.com/duplocloud/duplo-ai-helm).
 
+## Anthropic's use case form
+
+Anthropic requires a use case form once per AWS account (or once at the Organization's management account) before
+its Claude models answer in Amazon Bedrock. When `helpdesk.values.use_case_company_name` is set, the `app` root
+submits it with `aws_bedrock_use_case_for_model_access` (AWS provider 6.73 or later), from these `helpdesk.values`:
+
+| Key | Default | Form field |
+|---|---|---|
+| `use_case_company_name` | `""` (form not submitted) | `companyName` |
+| `use_case_company_website` | `""` | `companyWebsite`; must look like `https://example.com` |
+| `use_case_industry` | `""` | `industryOption`, such as `Technology` |
+| `use_case_description` | a description of DuploCloud AI's use | `useCases` |
+| `use_case_intended_users` | `"0"` (your own employees) | `intendedUsers` |
+| `bedrock_use_case_on_file` | `false` | Set by Cloud Setup when the account already has a form; the form is then not submitted |
+
+The details are submitted to AWS from your account. AWS keeps one form per account: it refuses a different one, and
+a form can't be changed or deleted (`destroy` only removes it from the state). The data source fails when an account
+has no form, so this repo can't detect one by itself. Cloud Setup reads the account's form before planning and sets
+`bedrock_use_case_on_file`. Outside Cloud Setup, set it to `true` when the account already has a form. Applying the
+form needs `bedrock:PutUseCaseForModelAccess` (and `bedrock:GetUseCaseForModelAccess` to read it back).
+
 ## Inputs
 
 Both roots take one object per layer:

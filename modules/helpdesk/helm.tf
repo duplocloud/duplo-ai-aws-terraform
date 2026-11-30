@@ -19,7 +19,7 @@ locals {
     storage_class_name                         = var.storage_class_name
     helpdesk_dns                               = var.helpdesk_dns
     helpdesk_xterm_dns                         = var.helpdesk_xterm_dns
-    infra_region                               = data.aws_region.current.name
+    infra_region                               = data.aws_region.current.region
     certificate_arn                            = var.certificate_arn
     alb_sg_id                                  = var.alb_sg_id
     public_subnet_ids                          = join(",", var.public_subnet_ids)

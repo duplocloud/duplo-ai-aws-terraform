@@ -63,6 +63,11 @@ variable "helpdesk" {
     condition     = try(var.helpdesk.values.login_method, "local") != "local" || length(lookup(var.secrets, "local_admin_password", "")) > 0
     error_message = "secrets.local_admin_password is required for local login."
   }
+
+  validation {
+    condition     = can(regex("^(https://[A-Za-z0-9-]+([.][A-Za-z0-9-]+)+/?)?$", try(var.helpdesk.values.use_case_company_website, "")))
+    error_message = "helpdesk.values.use_case_company_website must look like https://example.com."
+  }
 }
 
 variable "secrets" {
