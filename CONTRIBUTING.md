@@ -36,7 +36,7 @@ deployments and that tooling keep working:
 - **Values**: roots pass module arguments as `try(var.<layer>.values.<name>, null)` so an omitted value
   falls back to the module default. Every module variable that a user can set has a `description`.
 - **Root inputs**: `deployment` `{ name, region, host, xterm_host, account_id }`, `state` (app root),
-  `secrets` (sensitive map, app root), `common_tags`.
+  `secrets` (sensitive map, app root), `kube_login` (app root: `eks_auth` default, or `kubeconfig`), `common_tags`.
 - **Outputs**: the output names in `platform/outputs.tf` and `app/outputs.tf` are part of the public
   interface; do not rename or remove them.
 - **No secrets on disk**: no `local_file`/`local_sensitive_file`; secrets only via `var.secrets`; generated

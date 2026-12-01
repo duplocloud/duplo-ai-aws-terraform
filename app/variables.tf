@@ -29,6 +29,7 @@ variable "kube_login" {
   description = "Kubernetes credentials: eks_auth (aws_eks_cluster_auth token) or kubeconfig (from KUBE_CONFIG_PATH)"
   type        = string
   default     = "eks_auth"
+  nullable    = false
 
   validation {
     condition     = contains(["eks_auth", "kubeconfig"], var.kube_login)
