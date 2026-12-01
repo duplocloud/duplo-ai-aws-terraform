@@ -18,6 +18,24 @@ variable "state" {
   })
 }
 
+# kube_login: how the kubernetes and helm providers authenticate to EKS.
+#   "eks_auth" (default) uses a token from the aws_eks_cluster_auth data source. EKS accepts it for
+#   15 minutes after it is signed, and a saved plan keeps the plan-time token, so an apply must finish
+#   within 15 minutes of the plan.
+#   "kubeconfig" reads credentials from the kubeconfig in KUBE_CONFIG_PATH instead. It is for automation
+#   that keeps a fresh token in a file the kubeconfig names with tokenFile (client-go re-reads it about
+#   once a minute), so a long apply, or one started long after its plan, never runs on an expired token.
+variable "kube_login" {
+  description = "Kubernetes credentials: eks_auth (aws_eks_cluster_auth token) or kubeconfig (from KUBE_CONFIG_PATH)"
+  type        = string
+  default     = "eks_auth"
+
+  validation {
+    condition     = contains(["eks_auth", "kubeconfig"], var.kube_login)
+    error_message = "kube_login must be one of: eks_auth, kubeconfig."
+  }
+}
+
 # addons: { mode = "create" | "existing", values }
 #   "create" installs the cluster add-ons and storage classes;
 #   "existing" adopts them (module count = 0, nothing is modified).
