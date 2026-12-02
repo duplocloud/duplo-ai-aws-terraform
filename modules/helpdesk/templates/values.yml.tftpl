@@ -68,9 +68,9 @@ mongodbBackup:
     storageClass: ${storage_class_name}
 clickhouse:
   persistence:
-    # Chart 1.0.0 runs ClickHouse by default with no storage class. The cluster
-    # has no default StorageClass (gp3 is created non-default), so the PVC would
-    # stay Pending and block Helm's wait. A chart without ClickHouse ignores this.
+    # Chart 1.0.0 runs ClickHouse by default with no storage class. Name gp3
+    # rather than rely on the cluster default, which an adopted cluster may lack.
+    # A chart without ClickHouse ignores this.
     storageClass: gp3
 qdrant:
   persistence:
