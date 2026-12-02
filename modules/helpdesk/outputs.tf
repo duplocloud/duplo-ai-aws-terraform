@@ -3,6 +3,11 @@ output "release_name" {
   value       = helm_release.helpdesk.name
 }
 
+output "chart_version" {
+  description = "Helm chart version"
+  value       = helm_release.helpdesk.version
+}
+
 output "release_status" {
   description = "Helm release status"
   value       = helm_release.helpdesk.status
