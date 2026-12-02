@@ -160,6 +160,11 @@ run "local_login" {
   command = apply
 
   assert {
+    condition     = module.helpdesk.chart_version == "1.0.0"
+    error_message = "chart_version must default to helpdesk chart 1.0.0"
+  }
+
+  assert {
     condition     = contains(module.helpdesk.values_preview_keys, "backend.extraEnv.Authentication__LocalAdminEmail")
     error_message = "local login must set Authentication__LocalAdminEmail in backend extraEnv"
   }

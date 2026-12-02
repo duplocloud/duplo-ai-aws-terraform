@@ -35,7 +35,7 @@ variable "namespace" {
 variable "chart_version" {
   description = "Helm chart version"
   type        = string
-  default     = "0.2.24"
+  default     = "1.0.0"
   nullable    = false
 }
 
