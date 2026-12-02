@@ -16,11 +16,13 @@ resource "kubernetes_storage_class_v1" "efs" {
   depends_on = [helm_release.efs_csi]
 }
 
+# The cluster's default StorageClass: EKS 1.30 and later mark none, so a volume claim that names no class
+# would stay Pending.
 resource "kubernetes_storage_class_v1" "ebs_gp3" {
   metadata {
     name = "gp3"
     annotations = {
-      "storageclass.kubernetes.io/is-default-class" = "false"
+      "storageclass.kubernetes.io/is-default-class" = "true"
     }
   }
 

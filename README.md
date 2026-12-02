@@ -24,7 +24,7 @@ modules/
   efs/        efs layer          encrypted EFS file system with mount targets in the private subnets
   s3/         buckets layer      app-data and user-data buckets, encrypted, no public access
   dns/        dns layer          ACM certificate, optional Route 53 records
-  addons/     addons layer       AWS Load Balancer Controller, EFS CSI driver, external-dns, storage classes
+  addons/     addons layer       AWS Load Balancer Controller, EFS CSI driver, external-dns, storage classes (gp3 is the cluster default)
   helpdesk/   helpdesk layer     namespace, IAM roles for service accounts, the DuploCloud AI Helm release
   agentcore/  agentcore root     AgentCore runtime, its execution role, optional ECR mirror of quay.io
 ```
@@ -106,6 +106,10 @@ Other inputs:
   `local_admin_password`, `google_client_secret` or `microsoft_client_secret`; optional `slack_app_token`,
   `slack_bot_token`. Pass it as `TF_VAR_secrets` so it never lands in a file.
 - `common_tags` (both roots): tags for every resource.
+- `kube_login` (app root): `eks_auth` (default) or `kubeconfig`. With `eks_auth` the Kubernetes and Helm
+  providers use an `aws_eks_cluster_auth` token, which EKS accepts for 15 minutes after the plan reads it. With
+  `kubeconfig` they read credentials from the kubeconfig in `KUBE_CONFIG_PATH`, for automation that keeps a fresh
+  token in a `tokenFile` during long applies.
 
 Every AWS resource also gets two default tags from the provider: `duplocloud:deployment = <deployment.name>`
 and `duplocloud:managed-by = cloud-deployment-agent`. The `managed-by` value is fixed and identifies resources

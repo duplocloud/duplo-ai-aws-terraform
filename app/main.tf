@@ -50,7 +50,11 @@ locals {
   userdata_bucket_arn = local.platform.userdata_bucket_arn == null ? "" : local.platform.userdata_bucket_arn
 }
 
+# Read only with kube_login = "eks_auth"; with "kubeconfig" the providers take their credentials from
+# KUBE_CONFIG_PATH.
 data "aws_eks_cluster_auth" "this" {
+  count = var.kube_login == "eks_auth" ? 1 : 0
+
   name = local.platform.cluster_name
 }
 
