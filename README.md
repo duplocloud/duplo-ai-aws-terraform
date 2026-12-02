@@ -145,7 +145,7 @@ tofu apply app.tfplan
 tofu output helpdesk_url
 ```
 
-Destroy in the reverse order: `app`, then `platform`. Adopted resources are left untouched.
+Destroy in the reverse order: `agentcore` (if applied), then `app`, then `platform`. Adopted resources are left untouched.
 
 ## Optional: Amazon Bedrock AgentCore
 
