@@ -23,7 +23,7 @@ modules/
   efs/        efs layer          encrypted EFS file system with mount targets in the private subnets
   s3/         buckets layer      app-data and user-data buckets, encrypted, no public access
   dns/        dns layer          ACM certificate, optional Route 53 records
-  addons/     addons layer       AWS Load Balancer Controller, EFS CSI driver, external-dns, storage classes
+  addons/     addons layer       AWS Load Balancer Controller, EFS CSI driver, external-dns, storage classes (gp3 is the cluster default)
   helpdesk/   helpdesk layer     namespace, IAM roles for service accounts, the DuploCloud AI Helm release
 ```
 

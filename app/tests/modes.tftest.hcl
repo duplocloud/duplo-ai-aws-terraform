@@ -184,11 +184,11 @@ run "local_login" {
   }
   assert {
     condition     = yamldecode(module.helpdesk.rendered_values).clickhouse.persistence.storageClass == "gp3"
-    error_message = "ClickHouse must request gp3: the cluster has no default StorageClass, so an empty class leaves its PVC Pending"
+    error_message = "ClickHouse must request gp3: an adopted cluster may have no default StorageClass, so an empty class could leave its PVC Pending"
   }
   assert {
     condition     = yamldecode(module.helpdesk.rendered_values).qdrant.persistence.storageClass == "gp3"
-    error_message = "Qdrant must request gp3: the cluster has no default StorageClass, so an empty class leaves its PVC Pending"
+    error_message = "Qdrant must request gp3: an adopted cluster may have no default StorageClass, so an empty class could leave its PVC Pending"
   }
   assert {
     condition     = !strcontains(module.helpdesk.rendered_values, "lic-token-value") && !strcontains(module.helpdesk.rendered_values, "pa,ss")
