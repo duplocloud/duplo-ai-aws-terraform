@@ -32,18 +32,24 @@ provider "aws" {
   }
 }
 
-# Kubernetes access without an exec plugin: the endpoint and CA come from the
-# platform root's state, the token from the EKS auth API.
+# Kubernetes access without an exec plugin: the endpoint and CA come from the platform root's state.
+# The credentials come from the EKS auth API (kube_login = "eks_auth"), or, with kube_login =
+# "kubeconfig", from the kubeconfig in KUBE_CONFIG_PATH: host and CA set here override its cluster, and
+# its user supplies the credentials (a tokenFile the caller keeps fresh).
+locals {
+  kube_token = var.kube_login == "eks_auth" ? data.aws_eks_cluster_auth.this[0].token : null
+}
+
 provider "helm" {
   kubernetes {
     host                   = local.platform.cluster_endpoint
     cluster_ca_certificate = base64decode(local.platform.cluster_ca_certificate)
-    token                  = data.aws_eks_cluster_auth.this.token
+    token                  = local.kube_token
   }
 }
 
 provider "kubernetes" {
   host                   = local.platform.cluster_endpoint
   cluster_ca_certificate = base64decode(local.platform.cluster_ca_certificate)
-  token                  = data.aws_eks_cluster_auth.this.token
+  token                  = local.kube_token
 }
