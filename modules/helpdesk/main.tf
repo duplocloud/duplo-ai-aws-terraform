@@ -106,6 +106,15 @@ resource "aws_iam_policy" "helpdesk_backend" {
           Effect   = "Allow"
           Action   = "sts:AssumeRole"
           Resource = "arn:aws:iam::*:role/*"
+        },
+        {
+          Sid      = "HelpdeskVpcDiscovery"
+          Effect   = "Allow"
+          Action   = ["ec2:DescribeNetworkInterfaces", "ec2:DescribeVpcs"]
+          Resource = "*"
+          Condition = {
+            StringEquals = { "ec2:Region" = data.aws_region.current.region }
+          }
         }
       ],
       var.s3_bucket_arn != "" && var.s3_userdata_bucket_arn != "" ? [
