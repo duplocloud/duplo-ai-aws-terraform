@@ -199,6 +199,40 @@ run "local_login" {
     condition     = !strcontains(module.helpdesk.rendered_values, "lic-token-value") && !strcontains(module.helpdesk.rendered_values, "pa,ss")
     error_message = "secrets must not be rendered into the values document"
   }
+  assert {
+    condition     = yamldecode(module.helpdesk.rendered_values).duploAgent.image == {}
+    error_message = "without agent_image_tag the duplo-agent image must use the chart default"
+  }
+}
+
+run "image_tag_overrides" {
+  command = apply
+
+  variables {
+    helpdesk = {
+      mode = "create"
+      values = {
+        login_method       = "local"
+        local_admin_email  = "admin@example.com"
+        backend_image_tag  = "b-1.2.3"
+        frontend_image_tag = "f-1.2.3"
+        agent_image_tag    = "a-1.2.3"
+      }
+    }
+  }
+
+  assert {
+    condition     = yamldecode(module.helpdesk.rendered_values).duploAgent.image.tag == "a-1.2.3"
+    error_message = "agent_image_tag must set duploAgent.image.tag"
+  }
+  assert {
+    condition     = yamldecode(module.helpdesk.rendered_values).duploAgent.serviceAccount.irsaRoleArn != ""
+    error_message = "the agent tag must not replace the rest of the duploAgent block"
+  }
+  assert {
+    condition     = yamldecode(module.helpdesk.rendered_values).backend.image.tag == "b-1.2.3" && yamldecode(module.helpdesk.rendered_values).frontend.image.tag == "f-1.2.3"
+    error_message = "backend and frontend tags must still be set"
+  }
 }
 
 run "google_login" {

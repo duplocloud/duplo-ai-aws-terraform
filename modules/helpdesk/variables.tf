@@ -262,6 +262,13 @@ variable "frontend_image_tag" {
   nullable    = false
 }
 
+variable "agent_image_tag" {
+  description = "Override for duploAgent.image.tag (the duplo-agent image). Empty string uses the chart default."
+  type        = string
+  default     = ""
+  nullable    = false
+}
+
 # ── Slack backend ─────────────────────────────────────────────────────────────
 variable "slack_backend_enabled" {
   description = "Enable the Slack backend"
