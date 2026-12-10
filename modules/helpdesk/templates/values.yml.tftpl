@@ -103,7 +103,12 @@ slackBackend:
 backup:
   enabled: true
 duploAgent:
+%{ if agent_image_tag != "" ~}
+  image:
+    tag: "${agent_image_tag}"
+%{ else ~}
   image: {}
+%{ endif ~}
   persistence:
     storageClass: ${storage_class_name}
   serviceAccount:

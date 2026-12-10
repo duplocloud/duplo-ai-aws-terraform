@@ -123,6 +123,7 @@ module "helpdesk" {
 
   backend_image_tag                    = try(var.helpdesk.values.backend_image_tag, null)
   frontend_image_tag                   = try(var.helpdesk.values.frontend_image_tag, null)
+  agent_image_tag                      = try(var.helpdesk.values.agent_image_tag, null)
   bedrock_subscription_enabled         = try(var.helpdesk.values.bedrock_subscription_enabled, null)
   helpdesk_analytics_collector_enabled = try(var.helpdesk.values.helpdesk_analytics_collector_enabled, null)
   helpdesk_mcp_enabled                 = try(var.helpdesk.values.helpdesk_mcp_enabled, null)

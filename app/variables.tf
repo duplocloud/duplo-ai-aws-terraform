@@ -56,7 +56,7 @@ variable "addons" {
 # values (all optional): login_method (local|google|microsoft, default local),
 #   local_admin_email, google_client_id, microsoft_client_id, microsoft_tenant_id,
 #   auth_super_users, chart_version, namespace, release_name, storage_class_name,
-#   backend_image_tag, frontend_image_tag, slack_*, helpdesk_mcp_enabled,
+#   backend_image_tag, frontend_image_tag, agent_image_tag, slack_*, helpdesk_mcp_enabled,
 #   helpdesk_analytics_collector_enabled, installer_irsa_role_arn,
 #   installer_rbac_service_account_token
 variable "helpdesk" {

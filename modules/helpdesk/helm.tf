@@ -46,6 +46,7 @@ locals {
     installer_irsa_role_arn                    = var.installer_irsa_role_arn
     backend_image_tag                          = var.backend_image_tag
     frontend_image_tag                         = var.frontend_image_tag
+    agent_image_tag                            = var.agent_image_tag
   })
 
   # Secret values by key. Sensitive: only ever reach Helm through set_sensitive.
