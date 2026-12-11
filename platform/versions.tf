@@ -17,8 +17,8 @@ provider "aws" {
       "duplocloud:deployment" = var.deployment.name
       "duplocloud:managed-by" = "cloud-deployment-agent"
       # AWS Partner Revenue Measurement: attributes this infrastructure to DuploCloud.
-      # The bare key still works. Switch to aws-apn-id-<Partner Central account ID> once known.
-      "aws-apn-id" = "pc:5zoftfcthv6ktd7p523l4zrkl"
+      # Key suffix is DuploCloud's Partner Central AWS account ID; value is our product code.
+      "aws-apn-id-128329325849" = "pc:5zoftfcthv6ktd7p523l4zrkl"
     })
   }
 }
