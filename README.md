@@ -109,9 +109,11 @@ Other inputs:
   `kubeconfig` they read credentials from the kubeconfig in `KUBE_CONFIG_PATH`, for automation that keeps a fresh
   token in a `tokenFile` during long applies.
 
-Every AWS resource also gets two default tags from the provider: `duplocloud:deployment = <deployment.name>`
-and `duplocloud:managed-by = cloud-deployment-agent`. The `managed-by` value is fixed and identifies resources
-created by this code, whoever runs it; it does not mean DuploCloud manages your account.
+Every AWS resource also gets three default tags from the provider: `duplocloud:deployment = <deployment.name>`,
+`duplocloud:managed-by = cloud-deployment-agent` and `aws-apn-id-128329325849 = pc:5zoftfcthv6ktd7p523l4zrkl`.
+The `managed-by` value is fixed and identifies resources created by this code, whoever runs it; it does not mean
+DuploCloud manages your account. The `aws-apn-id-*` tag is AWS's Partner Revenue Measurement tag, which attributes
+these resources to DuploCloud as an AWS partner.
 
 The module variables (`modules/*/variables.tf`) are the full list of `values` each layer accepts, with
 descriptions and defaults.
