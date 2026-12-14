@@ -28,6 +28,9 @@ provider "aws" {
     tags = merge(var.common_tags, {
       "duplocloud:deployment" = var.deployment.name
       "duplocloud:managed-by" = "cloud-deployment-agent"
+      # AWS Partner Revenue Measurement: attributes this infrastructure to DuploCloud.
+      # Key suffix is DuploCloud's Partner Central AWS account ID; value is our product code.
+      "aws-apn-id-128329325849" = "pc:5zoftfcthv6ktd7p523l4zrkl"
     })
   }
 }
