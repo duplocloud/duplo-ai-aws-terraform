@@ -82,7 +82,7 @@ module "addons" {
   s3_bucket_arn           = local.bucket_arn
   s3_userdata_bucket_arn  = local.userdata_bucket_arn
 
-  # Per add-on switches (default on): off for one the cluster already runs, so installing it again cannot conflict.
+  # Per add-on switches (default on): off only for one installed outside this state. Turning one off after an apply uninstalls it.
   install_alb_controller    = try(var.addons.values.install_alb_controller, null)
   install_efs_csi           = try(var.addons.values.install_efs_csi, null)
   install_ebs_csi           = try(var.addons.values.install_ebs_csi, null)

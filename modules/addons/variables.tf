@@ -71,7 +71,7 @@ variable "create_efs_storage_class" {
 }
 
 variable "create_gp3_storage_class" {
-  description = "Create the gp3 StorageClass and mark it the cluster default. Off for a cluster that already has a gp3 class or another default."
+  description = "Create the gp3 StorageClass (Helpdesk's volumes ask for it by name). Off for a cluster that already has one; gp3_storage_class_default decides whether it is the default class."
   type        = bool
   default     = true
   nullable    = false

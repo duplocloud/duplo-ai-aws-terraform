@@ -32,7 +32,8 @@ locals {
 }
 
 # Each add-on can be switched off (install_* variables) for a cluster that already runs it: installing it again
-# fails (Helm release name in use, EKS add-on already present). All default to on.
+# fails (Helm release name in use, EKS add-on already present). All default to on. Turning one off after an apply
+# uninstalls what this state installed.
 
 # ── AWS Load Balancer Controller ───────────────────────────────────────────────
 resource "aws_iam_policy" "alb" {

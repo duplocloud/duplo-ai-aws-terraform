@@ -92,7 +92,7 @@ instantiated and the root uses `provides` instead.
 | `efs` | platform | `create`, `existing` | `efs_id` |
 | `buckets` | platform | `create`, `existing` | `bucket_name`, `bucket_arn`, optional `userdata_bucket_name`, `userdata_bucket_arn` |
 | `dns` | platform | `route53` (certificate + Route 53 records, `values.route53_zone_name`), `certificate` (existing ACM certificate), `external` (certificate only; you create the DNS records) | `certificate_arn` (for `certificate`) |
-| `addons` | app | `create` (switch off any add-on the cluster already runs with `values.install_alb_controller`, `install_efs_csi`, `install_ebs_csi`, `install_external_dns`, `create_efs_storage_class`, `create_gp3_storage_class`; all default `true`; `gp3_storage_class_default = false` keeps `gp3` but not as the default class, for a cluster that has another default), `existing` | none |
+| `addons` | app | `create` (switch off any add-on the cluster already runs with `values.install_alb_controller`, `install_efs_csi`, `install_ebs_csi`, `install_external_dns`, `create_efs_storage_class`, `create_gp3_storage_class`; all default `true`; turning one off after an apply uninstalls it; `gp3_storage_class_default = false` keeps `gp3` but not as the default class, for a cluster that has another default), `existing` | none |
 | `helpdesk` | app | `create` | none |
 
 Other inputs:
