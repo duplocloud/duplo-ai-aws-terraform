@@ -627,3 +627,76 @@ run "local_admin_is_first_super_user" {
     error_message = "the local admin must be the first auth super user"
   }
 }
+
+run "addons_create_installs_everything_by_default" {
+  command = apply
+
+  assert {
+    condition     = alltrue(values(module.addons[0].installed))
+    error_message = "mode create with no switches must install every add-on, as before"
+  }
+  assert {
+    condition     = module.addons[0].alb_controller_role_arn != "" && module.addons[0].efs_csi_role_arn != "" && module.addons[0].ebs_csi_role_arn != ""
+    error_message = "the add-on IRSA roles must be created by default"
+  }
+  assert {
+    condition     = module.addons[0].storage_class_name == "ai-studio-efs"
+    error_message = "the EFS storage class must be created by default"
+  }
+}
+
+run "addons_create_only_missing" {
+  command = apply
+
+  variables {
+    # A classic cluster that already runs the ALB controller, the EFS CSI driver, an EBS CSI driver and a gp3 class:
+    # only the ai-studio-efs class is missing.
+    addons = {
+      mode = "create"
+      values = {
+        install_alb_controller   = false
+        install_efs_csi          = false
+        install_ebs_csi          = false
+        install_external_dns     = false
+        create_gp3_storage_class = false
+      }
+    }
+  }
+
+  assert {
+    condition = module.addons[0].installed == {
+      alb_controller    = false
+      efs_csi           = false
+      ebs_csi           = false
+      external_dns      = false
+      efs_storage_class = true
+      gp3_storage_class = false
+    }
+    error_message = "only the add-ons left on must be installed"
+  }
+  assert {
+    condition     = module.addons[0].alb_controller_role_arn == "" && module.addons[0].efs_csi_role_arn == "" && module.addons[0].ebs_csi_role_arn == ""
+    error_message = "a switched-off add-on must not get an IRSA role"
+  }
+  assert {
+    condition     = module.addons[0].storage_class_name == "ai-studio-efs"
+    error_message = "the EFS storage class is still created"
+  }
+  assert {
+    condition     = module.helpdesk.release_name == "duplo-ai-helpdesk"
+    error_message = "helpdesk must still be installed"
+  }
+}
+
+run "addons_create_keeps_existing_efs_class" {
+  command = apply
+
+  variables {
+    addons = { mode = "create", values = { create_efs_storage_class = false } }
+  }
+
+  assert {
+    condition     = module.addons[0].storage_class_name == "ai-studio-efs" && module.addons[0].installed.efs_storage_class == false
+    error_message = "with the class already on the cluster, its name is still reported and it is not created"
+  }
+}

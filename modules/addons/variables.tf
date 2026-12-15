@@ -35,6 +35,48 @@ variable "attach_node_permissions" {
   nullable    = false
 }
 
+variable "install_alb_controller" {
+  description = "Install the AWS Load Balancer Controller (Helm release aws-load-balancer-controller) and its IRSA role. Off for a cluster that already runs it."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
+variable "install_efs_csi" {
+  description = "Install the EFS CSI driver (Helm release aws-efs-csi-driver) and its IRSA role. Off for a cluster that already runs it."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
+variable "install_ebs_csi" {
+  description = "Install the EKS add-on aws-ebs-csi-driver and its IRSA role. Off for a cluster that already runs an EBS CSI driver."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
+variable "install_external_dns" {
+  description = "Install external-dns when external_dns_enabled (Route 53 DNS mode). Off for a cluster that already runs it."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
+variable "create_efs_storage_class" {
+  description = "Create the ai-studio-efs StorageClass on efs_id. Off for a cluster that already has it."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
+variable "create_gp3_storage_class" {
+  description = "Create the gp3 StorageClass and mark it the cluster default. Off for a cluster that already has a gp3 class or another default."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
 variable "external_dns_enabled" {
   description = "Install external-dns (only useful when a Route53 zone is managed)"
   type        = bool

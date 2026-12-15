@@ -1,4 +1,6 @@
 locals {
+  external_dns = var.external_dns_enabled && var.install_external_dns
+
   # IRSA trust policies for each add-on service account
   irsa_alb_trust = templatefile("${path.module}/templates/irsa-trust.json.tpl", {
     oidc_provider_arn = var.oidc_provider_arn
@@ -29,23 +31,34 @@ locals {
   })
 }
 
+# Each add-on can be switched off (install_* variables) for a cluster that already runs it: installing it again
+# fails (Helm release name in use, EKS add-on already present). All default to on.
+
 # ── AWS Load Balancer Controller ───────────────────────────────────────────────
 resource "aws_iam_policy" "alb" {
+  count = var.install_alb_controller ? 1 : 0
+
   name   = "${var.cluster_name}-alb-controller-policy"
   policy = file("${path.module}/templates/alb-iam-policy.json")
 }
 
 resource "aws_iam_role" "alb" {
+  count = var.install_alb_controller ? 1 : 0
+
   name               = "${var.cluster_name}-alb-controller-role"
   assume_role_policy = local.irsa_alb_trust
 }
 
 resource "aws_iam_role_policy_attachment" "alb" {
-  role       = aws_iam_role.alb.name
-  policy_arn = aws_iam_policy.alb.arn
+  count = var.install_alb_controller ? 1 : 0
+
+  role       = aws_iam_role.alb[0].name
+  policy_arn = aws_iam_policy.alb[0].arn
 }
 
 resource "helm_release" "alb_controller" {
+  count = var.install_alb_controller ? 1 : 0
+
   name       = "aws-load-balancer-controller"
   repository = "https://aws.github.io/eks-charts"
   chart      = "aws-load-balancer-controller"
@@ -60,7 +73,7 @@ resource "helm_release" "alb_controller" {
 
   set {
     name  = "serviceAccount.annotations.eks\\.amazonaws\\.com/role-arn"
-    value = aws_iam_role.alb.arn
+    value = aws_iam_role.alb[0].arn
   }
 
   set {
@@ -73,16 +86,22 @@ resource "helm_release" "alb_controller" {
 
 # ── EFS CSI Driver ────────────────────────────────────────────────────────────
 resource "aws_iam_role" "efs" {
+  count = var.install_efs_csi ? 1 : 0
+
   name               = "${var.cluster_name}-efs-csi-role"
   assume_role_policy = local.irsa_efs_trust
 }
 
 resource "aws_iam_role_policy_attachment" "efs" {
-  role       = aws_iam_role.efs.name
+  count = var.install_efs_csi ? 1 : 0
+
+  role       = aws_iam_role.efs[0].name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEFSCSIDriverPolicy"
 }
 
 resource "helm_release" "efs_csi" {
+  count = var.install_efs_csi ? 1 : 0
+
   name       = "aws-efs-csi-driver"
   repository = "https://kubernetes-sigs.github.io/aws-efs-csi-driver/"
   chart      = "aws-efs-csi-driver"
@@ -91,7 +110,7 @@ resource "helm_release" "efs_csi" {
 
   set {
     name  = "controller.serviceAccount.annotations.eks\\.amazonaws\\.com/role-arn"
-    value = aws_iam_role.efs.arn
+    value = aws_iam_role.efs[0].arn
   }
 
   depends_on = [aws_iam_role_policy_attachment.efs]
@@ -99,7 +118,7 @@ resource "helm_release" "efs_csi" {
 
 # ── External DNS ──────────────────────────────────────────────────────────────
 resource "aws_iam_policy" "external_dns" {
-  count = var.external_dns_enabled ? 1 : 0
+  count = local.external_dns ? 1 : 0
 
   name = "${var.cluster_name}-external-dns-policy"
   policy = jsonencode({
@@ -123,21 +142,21 @@ resource "aws_iam_policy" "external_dns" {
 }
 
 resource "aws_iam_role" "external_dns" {
-  count = var.external_dns_enabled ? 1 : 0
+  count = local.external_dns ? 1 : 0
 
   name               = "${var.cluster_name}-external-dns-role"
   assume_role_policy = local.irsa_extdns_trust
 }
 
 resource "aws_iam_role_policy_attachment" "external_dns" {
-  count = var.external_dns_enabled ? 1 : 0
+  count = local.external_dns ? 1 : 0
 
   role       = aws_iam_role.external_dns[0].name
   policy_arn = aws_iam_policy.external_dns[0].arn
 }
 
 resource "helm_release" "external_dns" {
-  count = var.external_dns_enabled ? 1 : 0
+  count = local.external_dns ? 1 : 0
 
   name       = "external-dns"
   repository = "https://kubernetes-sigs.github.io/external-dns/"
@@ -163,19 +182,25 @@ resource "helm_release" "external_dns" {
 
 # ── EBS CSI Driver (managed addon) ────────────────────────────────────────────
 resource "aws_iam_role" "ebs_csi" {
+  count = var.install_ebs_csi ? 1 : 0
+
   name               = "${var.cluster_name}-ebs-csi-role"
   assume_role_policy = local.irsa_ebs_trust
 }
 
 resource "aws_iam_role_policy_attachment" "ebs_csi" {
-  role       = aws_iam_role.ebs_csi.name
+  count = var.install_ebs_csi ? 1 : 0
+
+  role       = aws_iam_role.ebs_csi[0].name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
 }
 
 resource "aws_eks_addon" "ebs_csi" {
+  count = var.install_ebs_csi ? 1 : 0
+
   cluster_name                = var.cluster_name
   addon_name                  = "aws-ebs-csi-driver"
-  service_account_role_arn    = aws_iam_role.ebs_csi.arn
+  service_account_role_arn    = aws_iam_role.ebs_csi[0].arn
   resolve_conflicts_on_create = "OVERWRITE"
 
   depends_on = [aws_iam_role_policy_attachment.ebs_csi]
@@ -264,4 +289,55 @@ moved {
 moved {
   from = aws_iam_role_policy_attachment.node_permissions
   to   = aws_iam_role_policy_attachment.node_permissions[0]
+}
+
+# Releases up to v0.3.0 installed every add-on without count.
+moved {
+  from = aws_iam_policy.alb
+  to   = aws_iam_policy.alb[0]
+}
+
+moved {
+  from = aws_iam_role.alb
+  to   = aws_iam_role.alb[0]
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.alb
+  to   = aws_iam_role_policy_attachment.alb[0]
+}
+
+moved {
+  from = helm_release.alb_controller
+  to   = helm_release.alb_controller[0]
+}
+
+moved {
+  from = aws_iam_role.efs
+  to   = aws_iam_role.efs[0]
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.efs
+  to   = aws_iam_role_policy_attachment.efs[0]
+}
+
+moved {
+  from = helm_release.efs_csi
+  to   = helm_release.efs_csi[0]
+}
+
+moved {
+  from = aws_iam_role.ebs_csi
+  to   = aws_iam_role.ebs_csi[0]
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.ebs_csi
+  to   = aws_iam_role_policy_attachment.ebs_csi[0]
+}
+
+moved {
+  from = aws_eks_addon.ebs_csi
+  to   = aws_eks_addon.ebs_csi[0]
 }
