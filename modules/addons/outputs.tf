@@ -42,5 +42,6 @@ output "installed" {
     external_dns      = local.external_dns
     efs_storage_class = var.create_efs_storage_class
     gp3_storage_class = var.create_gp3_storage_class
+    gp3_default       = var.create_gp3_storage_class && var.gp3_storage_class_default
   }
 }

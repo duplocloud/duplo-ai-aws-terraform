@@ -44,7 +44,8 @@ variable "kube_login" {
 #   efs_csi_chart_version, external_dns_chart_version,
 #   install_alb_controller, install_efs_csi, install_ebs_csi, install_external_dns,
 #   create_efs_storage_class, create_gp3_storage_class (bools, default true: in mode "create", switch one off
-#   for an add-on the cluster already runs)
+#   for an add-on the cluster already runs), gp3_storage_class_default (bool, default true: off on a cluster
+#   that already has another default StorageClass)
 variable "addons" {
   description = "Cluster add-ons layer"
   type        = any

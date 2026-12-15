@@ -671,6 +671,7 @@ run "addons_create_only_missing" {
       external_dns      = false
       efs_storage_class = true
       gp3_storage_class = false
+      gp3_default       = false
     }
     error_message = "only the add-ons left on must be installed"
   }
@@ -698,5 +699,18 @@ run "addons_create_keeps_existing_efs_class" {
   assert {
     condition     = module.addons[0].storage_class_name == "ai-studio-efs" && module.addons[0].installed.efs_storage_class == false
     error_message = "with the class already on the cluster, its name is still reported and it is not created"
+  }
+}
+
+run "addons_gp3_not_default_beside_another_default" {
+  command = apply
+
+  variables {
+    addons = { mode = "create", values = { gp3_storage_class_default = false } }
+  }
+
+  assert {
+    condition     = module.addons[0].installed.gp3_storage_class == true && module.addons[0].installed.gp3_default == false
+    error_message = "gp3 is still created (Helpdesk asks for it by name) but not marked the cluster default"
   }
 }

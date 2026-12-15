@@ -77,6 +77,13 @@ variable "create_gp3_storage_class" {
   nullable    = false
 }
 
+variable "gp3_storage_class_default" {
+  description = "Mark the gp3 StorageClass as the cluster's default class. Off for a cluster that already has another default class."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
 variable "external_dns_enabled" {
   description = "Install external-dns (only useful when a Route53 zone is managed)"
   type        = bool

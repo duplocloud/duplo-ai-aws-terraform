@@ -18,17 +18,18 @@ resource "kubernetes_storage_class_v1" "efs" {
   depends_on = [helm_release.efs_csi]
 }
 
-# The cluster's default StorageClass: EKS 1.30 and later mark none, so a volume claim that names no class
-# would stay Pending. Switch it off on a cluster that already has a `gp3` class (or another default): a second
-# default makes the class of an unnamed claim ambiguous.
+# Helpdesk's volumes ask for `gp3` by name (modules/helpdesk values). It is also made the cluster's default class:
+# EKS 1.30 and later mark none, so a volume claim that names no class would stay Pending. Switch the class off on a
+# cluster that already has `gp3`, and the default mark off on one that already has another default class (two
+# defaults make the class of an unnamed claim ambiguous for the cluster's other workloads).
 resource "kubernetes_storage_class_v1" "ebs_gp3" {
   count = var.create_gp3_storage_class ? 1 : 0
 
   metadata {
     name = "gp3"
-    annotations = {
+    annotations = var.gp3_storage_class_default ? {
       "storageclass.kubernetes.io/is-default-class" = "true"
-    }
+    } : {}
   }
 
   storage_provisioner    = "ebs.csi.aws.com"

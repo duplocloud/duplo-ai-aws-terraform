@@ -83,12 +83,13 @@ module "addons" {
   s3_userdata_bucket_arn  = local.userdata_bucket_arn
 
   # Per add-on switches (default on): off for one the cluster already runs, so installing it again cannot conflict.
-  install_alb_controller   = try(var.addons.values.install_alb_controller, null)
-  install_efs_csi          = try(var.addons.values.install_efs_csi, null)
-  install_ebs_csi          = try(var.addons.values.install_ebs_csi, null)
-  create_efs_storage_class = try(var.addons.values.create_efs_storage_class, null)
-  create_gp3_storage_class = try(var.addons.values.create_gp3_storage_class, null)
-  install_external_dns     = try(var.addons.values.install_external_dns, null)
+  install_alb_controller    = try(var.addons.values.install_alb_controller, null)
+  install_efs_csi           = try(var.addons.values.install_efs_csi, null)
+  install_ebs_csi           = try(var.addons.values.install_ebs_csi, null)
+  create_efs_storage_class  = try(var.addons.values.create_efs_storage_class, null)
+  create_gp3_storage_class  = try(var.addons.values.create_gp3_storage_class, null)
+  gp3_storage_class_default = try(var.addons.values.gp3_storage_class_default, null)
+  install_external_dns      = try(var.addons.values.install_external_dns, null)
 
   external_dns_enabled         = local.external_dns_active
   external_dns_domain_filter   = try(var.addons.values.external_dns_domain_filter, null)
