@@ -246,3 +246,79 @@ run "dns_certificate" {
     error_message = "certificate_arn should come from provides"
   }
 }
+
+run "efs_nfs_from_created_cluster" {
+  command = apply
+
+  assert {
+    condition     = toset(module.efs[0].nfs_source_sg_ids) == toset(["sg-node", "sg-cluster"])
+    error_message = "a created cluster's EFS must accept NFS from the node and cluster SGs, as before"
+  }
+}
+
+run "efs_nfs_from_adopted_cluster_nodes" {
+  command = apply
+
+  variables {
+    network = {
+      mode   = "existing"
+      values = {}
+      provides = {
+        vpc_id             = "vpc-1"
+        private_subnet_ids = ["s1", "s2"]
+        public_subnet_ids  = ["p1", "p2"]
+      }
+    }
+    cluster = {
+      mode   = "existing"
+      values = {}
+      provides = {
+        cluster_name           = "c1"
+        cluster_endpoint       = "https://c1.example"
+        cluster_ca_certificate = "Y2E="
+        oidc_provider_arn      = "arn:aws:iam::123456789012:oidc-provider/oidc.example/id/ABC"
+        oidc_provider_url      = "oidc.example/id/ABC"
+        # A classic cluster: the node SG stand-in is the cluster SG, and the nodes run with their own SGs.
+        node_sg_id     = "sg-cluster"
+        cluster_sg_id  = "sg-cluster"
+        node_role_name = "node-role"
+        node_sg_ids    = ["sg-tenant", "sg-infra", "sg-cluster"]
+      }
+    }
+  }
+
+  assert {
+    condition     = toset(module.efs[0].nfs_source_sg_ids) == toset(["sg-cluster", "sg-tenant", "sg-infra"])
+    error_message = "the EFS must accept NFS from the adopted cluster's node SGs"
+  }
+  assert {
+    condition     = length(module.efs[0].nfs_source_sg_ids) == 3
+    error_message = "duplicate SGs must be dropped"
+  }
+}
+
+run "efs_nfs_adopted_cluster_without_node_sg_ids" {
+  command = apply
+
+  variables {
+    cluster = {
+      mode   = "existing"
+      values = {}
+      provides = {
+        cluster_name           = "c1"
+        cluster_endpoint       = "https://c1.example"
+        cluster_ca_certificate = "Y2E="
+        oidc_provider_arn      = "arn:aws:iam::123456789012:oidc-provider/oidc.example/id/ABC"
+        oidc_provider_url      = "oidc.example/id/ABC"
+        node_sg_id             = "sg-cluster"
+        cluster_sg_id          = "sg-cluster"
+        node_role_name         = "node-role"
+      }
+    }
+  }
+
+  assert {
+    condition     = tolist(module.efs[0].nfs_source_sg_ids) == tolist(["sg-cluster"])
+    error_message = "without node_sg_ids an adopted cluster keeps today's rule (inputs from older releases still plan)"
+  }
+}

@@ -23,6 +23,9 @@ locals {
   oidc_provider_arn      = local.create_cluster ? module.eks[0].oidc_provider_arn : try(var.cluster.provides.oidc_provider_arn, null)
   oidc_provider_url      = local.create_cluster ? module.eks[0].oidc_provider_url : try(var.cluster.provides.oidc_provider_url, null)
   node_sg_id             = local.create_cluster ? module.eks[0].node_sg_id : try(var.cluster.provides.node_sg_id, null)
+  # An adopted cluster's nodes may run with their own security groups (self-managed or classic nodes), not the
+  # EKS-managed cluster group: list them so the EFS mount targets accept NFS from them too.
+  node_sg_ids = local.create_cluster ? [] : try(tolist(var.cluster.provides.node_sg_ids), [])
   # EKS-managed cluster security group (attached to all nodes)
   cluster_sg_id  = local.create_cluster ? module.eks[0].eks_cluster_sg_id : try(var.cluster.provides.cluster_sg_id, null)
   node_role_name = local.create_cluster ? module.eks[0].node_role_name : try(var.cluster.provides.node_role_name, null)
@@ -81,6 +84,7 @@ module "efs" {
   private_subnet_ids = local.private_subnet_ids
   node_sg_id         = local.node_sg_id
   eks_cluster_sg_id  = local.cluster_sg_id
+  extra_node_sg_ids  = local.node_sg_ids
 
   depends_on = [module.eks]
 }

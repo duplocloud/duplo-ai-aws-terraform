@@ -41,7 +41,11 @@ variable "kube_login" {
 #   "create" installs the cluster add-ons and storage classes;
 #   "existing" adopts them (module count = 0, nothing is modified).
 # values (all optional): external_dns_domain_filter, alb_controller_chart_version,
-#   efs_csi_chart_version, external_dns_chart_version
+#   efs_csi_chart_version, external_dns_chart_version,
+#   install_alb_controller, install_efs_csi, install_ebs_csi, install_external_dns,
+#   create_efs_storage_class, create_gp3_storage_class (bools, default true: in mode "create", switch one off
+#   for an add-on the cluster already runs), gp3_storage_class_default (bool, default true: off on a cluster
+#   that already has another default StorageClass)
 variable "addons" {
   description = "Cluster add-ons layer"
   type        = any

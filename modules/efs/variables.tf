@@ -22,3 +22,10 @@ variable "eks_cluster_sg_id" {
   description = "EKS-managed cluster security group ID attached to all nodes"
   type        = string
 }
+
+variable "extra_node_sg_ids" {
+  description = "More security groups of the worker nodes (an adopted cluster's self-managed or classic nodes), allowed NFS access too"
+  type        = list(string)
+  default     = []
+  nullable    = false
+}
