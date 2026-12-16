@@ -293,6 +293,7 @@ resource "aws_bedrockagentcore_agent_runtime" "this" {
     # UpdateAgentRuntime without the port and the hook, and the runtime would then fail.
     ignore_changes = [
       agent_runtime_artifact,
+      description,
       environment_variables,
       filesystem_configuration,
       lifecycle_configuration,

@@ -29,7 +29,7 @@ modules/
   agentcore/  agentcore root     AgentCore runtime, its execution role, optional ECR mirror of quay.io
 ```
 
-There are two roots because the `app` root configures the Helm and Kubernetes providers from a cluster
+`platform` and `app` are separate roots because the `app` root configures the Helm and Kubernetes providers from a cluster
 that must already exist. Apply `platform` first, then `app`. The `app` root reads the platform outputs
 from the platform state with `terraform_remote_state`.
 
@@ -161,7 +161,7 @@ The root creates the AgentCore runtime and its IAM execution role, an ECR pull-t
 pulls images only from ECR), and an inline policy on the backend's IAM role that allows only
 `bedrock-agentcore:InvokeAgentRuntime` on this runtime. It reads the private subnets, the node security group and the
 cluster from the platform state. From the cluster it reads the backend volume's EFS access point and the agent token
-(Secret `<release>-secrets`, key `CCA_API_AUTH_TOKEN`). Its inputs are in `agentcore/variables.tf`.
+(the chart's Secret `<fullname>-secrets`, key `CCA_API_AUTH_TOKEN`). Its inputs are in `agentcore/variables.tf`.
 
 Before you apply it:
 
@@ -170,7 +170,8 @@ Before you apply it:
   `aws_cli_profile`). The root uses the CLI for runtime settings that no provider can set yet.
 - The runtime must be in the same AWS account as the DuploCloud AI backend. The root uses the deployment's account
   and Region.
-- Set `agent_image_tag` to an agent release with AgentCore support.
+- AgentCore needs support in the backend, the portal and the agent. Use a DuploCloud AI release that has it, and set
+  `agent_image_tag` to the agent of that release.
 - AgentCore does not support every Availability Zone
   ([list](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-vpc.html#agentcore-supported-azs)).
   If a private subnet is in another zone, set `subnet_ids` to the private subnets in supported zones. In us-east-1
@@ -205,6 +206,8 @@ Bedrock LLM provider that first-run setup creates), and the sensitive `secrets` 
   values are passed in memory.
 - The JWT shared secret and the MongoDB root password are generated (`random_password`) and kept in state.
   Protect the state bucket accordingly (encryption, versioning, restricted access).
+- The `agentcore` root reads the Helpdesk's Secret from the cluster. Its state and its saved plan hold every key of
+  that Secret, so protect the state in the same way and delete the plan file after the apply.
 - Provider versions and checksums are pinned by the committed `.terraform.lock.hcl` in each root.
 - **Adopted resources are never modified.** With `cluster.mode = "existing"`, the `addons` layer does not
   attach anything to the cluster's node role (the platform output `node_role_managed` is `false`). The Helpdesk
