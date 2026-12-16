@@ -35,6 +35,7 @@ locals {
   runtime_name            = coalesce(var.runtime_name, "${replace(var.deployment.name, "/[^A-Za-z0-9_]/", "_")}_agent")
   container_image_uri     = var.container_image_uri != null ? var.container_image_uri : "${var.deployment.account_id}.dkr.ecr.${var.deployment.region}.amazonaws.com/${var.quay_mirror_prefix}/duplocloud/duplo-agent:${var.agent_image_tag}"
   agent_callback_base_url = "https://${var.deployment.host}"
+  subnet_ids              = coalesce(var.subnet_ids, local.platform.private_subnet_ids)
   # The IRSA role that modules/helpdesk gives the backend.
   backend_role_name = "${local.platform.cluster_name}-helpdesk-backend-role"
 }
@@ -96,7 +97,7 @@ module "agentcore" {
 
   name                    = local.runtime_name
   container_image_uri     = local.container_image_uri
-  subnet_ids              = local.platform.private_subnet_ids
+  subnet_ids              = local.subnet_ids
   security_group_ids      = [local.platform.node_sg_id]
   efs_access_point_id     = local.efs_access_point_id
   agent_callback_base_url = local.agent_callback_base_url

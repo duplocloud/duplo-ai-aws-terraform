@@ -79,6 +79,12 @@ variable "helpdesk_namespace" {
   }
 }
 
+variable "subnet_ids" {
+  description = "Private subnets for the microVMs. Leave null for all private subnets of the platform state. Set it when one of those is in an Availability Zone that AgentCore does not support."
+  type        = list(string)
+  default     = null
+}
+
 variable "runtime_name" {
   description = "AgentCore runtime name: letters, digits and underscores, starting with a letter, at most 48 characters. It also names the execution role. Leave null for <deployment.name>_agent (hyphens become underscores). Changing it replaces the runtime, which then has a new ARN."
   type        = string

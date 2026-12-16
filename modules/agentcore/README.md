@@ -333,7 +333,7 @@ Non-ticket calls (titles, embeddings, the network-policy page, dashboards) go to
 | `UPDATE_FAILED` that names the warm-up hook | The image has no `POST /warmup`, or the warm-up took over 120 s | Use an agent version with AgentCore support. |
 | `Unknown parameter in input` | AWS CLI older than 2.40.0 | Upgrade the AWS CLI. |
 | `ConflictException` | The runtime is still changing | Wait until it is READY, then apply again. |
-| `ValidationException` about subnets | A subnet is in an unsupported Availability Zone | Use subnets from the AWS list. |
+| `CREATE_FAILED`: "unsupported availability zones" | A subnet is in an Availability Zone that AgentCore does not support | Set `subnet_ids` to subnets in supported zones, then apply again. |
 | A ticket fails; the log shows "Access denied" when mounting EFS | The role lacks `ClientMount` or `ClientWrite` for this access point | Check `efs_access_point_id` and the role's policy. |
 | The mount hangs for about 30 s, then fails | TCP 2049 is blocked, or no mount target is in the runtime's Availability Zones | Fix the security groups or the subnets. |
 | "Permission denied" when writing under `/mnt/efs` | The access point's POSIX user is not 1001:1001 | Use the install's access point (the pods' one). |

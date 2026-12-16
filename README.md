@@ -171,6 +171,10 @@ Before you apply it:
 - The runtime must be in the same AWS account as the DuploCloud AI backend. The root uses the deployment's account
   and Region.
 - Set `agent_image_tag` to an agent release with AgentCore support.
+- AgentCore does not support every Availability Zone
+  ([list](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-vpc.html#agentcore-supported-azs)).
+  If a private subnet is in another zone, set `subnet_ids` to the private subnets in supported zones. In us-east-1
+  those are `use1-az1`, `use1-az2` and `use1-az4` (not `use1-az6`: the first step creates the runtime on platform V1).
 - The quay.io mirror rule is shared by the whole account and Region. If another install already created it, set
   `create_quay_mirror` to `false` (and `quay_mirror_prefix` to its prefix).
 

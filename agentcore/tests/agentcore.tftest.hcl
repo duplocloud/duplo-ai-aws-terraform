@@ -155,6 +155,7 @@ run "overrides" {
     container_image_uri = "123456789012.dkr.ecr.us-east-1.amazonaws.com/duplo-agent:9.9.9"
     quay_mirror_prefix  = "unused"
     runtime_name        = "helpdesk_agent"
+    subnet_ids          = ["subnet-00000000000000001"]
   }
 
   assert {
@@ -164,6 +165,10 @@ run "overrides" {
   assert {
     condition     = local.runtime_name == "helpdesk_agent"
     error_message = "runtime_name must override the derived name"
+  }
+  assert {
+    condition     = local.subnet_ids == tolist(["subnet-00000000000000001"])
+    error_message = "subnet_ids must override the platform's private subnets"
   }
 }
 
