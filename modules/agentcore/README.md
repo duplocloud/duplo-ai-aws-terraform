@@ -297,6 +297,10 @@ warm-up hook can add up to 2 minutes.
 
 1. Backend IAM: the backend's role needs `bedrock-agentcore:InvokeAgentRuntime` on the runtime.
    Set `backend_role_name` and the module adds it, or grant it yourself.
+   Use a role that only the backend has (IRSA or EKS Pod Identity); the `agentcore` root does. If the
+   backend uses its node's role, every pod on those nodes gets this permission. Such a pod can start
+   microVMs, which cost money, but the agent answers its chats with HTTP 401 without the
+   [agent token](#the-agent-token-required).
 2. Token: the backend's `Agent__ApiAuthToken` and `agent_api_token` must be the same value.
 3. In the helpdesk UI, Admin → Agent SDKs, add the agent (or edit it): connection type
    **Amazon Bedrock AgentCore**, Runtime ARN `terraform output -raw runtime_arn`. The backend
