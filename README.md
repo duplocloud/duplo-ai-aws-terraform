@@ -17,6 +17,7 @@ pins tagged releases.
 ```
 platform/     root 1: everything created through the AWS API (state: platform.tfstate)
 app/          root 2: everything created through the Kubernetes API (state: app.tfstate)
+agentcore/    optional root 3: the agent on Amazon Bedrock AgentCore (state: agentcore.tfstate)
 modules/
   vpc/        network layer      public and private subnets in three zones, NAT gateway
   eks/        cluster layer      EKS cluster, managed node group, OIDC provider, cluster-admin access entry
@@ -25,9 +26,10 @@ modules/
   dns/        dns layer          ACM certificate, optional Route 53 records
   addons/     addons layer       AWS Load Balancer Controller, EFS CSI driver, external-dns, storage classes (gp3 is the cluster default)
   helpdesk/   helpdesk layer     namespace, IAM roles for service accounts, the DuploCloud AI Helm release
+  agentcore/  agentcore root     AgentCore runtime, its execution role, optional ECR mirror of quay.io
 ```
 
-There are two roots because the `app` root configures the Helm and Kubernetes providers from a cluster
+`platform` and `app` are separate roots because the `app` root configures the Helm and Kubernetes providers from a cluster
 that must already exist. Apply `platform` first, then `app`. The `app` root reads the platform outputs
 from the platform state with `terraform_remote_state`.
 
@@ -149,7 +151,48 @@ tofu apply app.tfplan
 tofu output helpdesk_url
 ```
 
-Destroy in the reverse order: `app`, then `platform`. Adopted resources are left untouched.
+Destroy in the reverse order: `agentcore` (if applied), then `app`, then `platform`. Adopted resources are left untouched.
+
+## Optional: Amazon Bedrock AgentCore
+
+The `agentcore` root runs the DuploCloud AI agent on Amazon Bedrock AgentCore Runtime: AWS runs the agent image in
+one microVM (a small virtual machine) per ticket. It is off unless you apply this root. The `platform` and `app` roots
+do not change, and the agent pod keeps running.
+
+The root creates the AgentCore runtime and its IAM execution role, an ECR pull-through cache rule for quay.io (AgentCore
+pulls images only from ECR), and an inline policy on the backend's IAM role that allows only
+`bedrock-agentcore:InvokeAgentRuntime` on this runtime. It reads the private subnets, the node security group and the
+cluster from the platform state. From the cluster it reads the backend volume's EFS access point and the agent token
+(the chart's Secret `<fullname>-secrets`, key `CCA_API_AUTH_TOKEN`). Its inputs are in `agentcore/variables.tf`.
+
+Before you apply it:
+
+- Apply the `platform` and `app` roots.
+- Where OpenTofu runs, install bash and the AWS CLI 2.40 or later, signed in to the deployment's account (or set
+  `aws_cli_profile`). The root uses the CLI for runtime settings that no provider can set yet.
+- The runtime must be in the same AWS account as the DuploCloud AI backend. The root uses the deployment's account
+  and Region.
+- AgentCore needs support in the backend, the portal and the agent. Use a DuploCloud AI release that has it, and set
+  `agent_image_tag` to the agent of that release.
+- AgentCore does not support every Availability Zone
+  ([list](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-vpc.html#agentcore-supported-azs)).
+  If a private subnet is in another zone, set `subnet_ids` to the private subnets in supported zones. In us-east-1
+  those are `use1-az1`, `use1-az2` and `use1-az4` (not `use1-az6`: the first step creates the runtime on platform V1).
+- The quay.io mirror rule is shared by the whole account and Region. If another install already created it, set
+  `create_quay_mirror` to `false` (and `quay_mirror_prefix` to its prefix).
+
+```bash
+cd agentcore
+sed 's/platform.tfstate/agentcore.tfstate/' ../platform/backend.hcl > backend.hcl
+tofu init -backend-config=backend.hcl
+tofu plan  -var-file=../examples/greenfield/agentcore.tfvars.json -out=agentcore.tfplan
+tofu apply agentcore.tfplan
+tofu output -raw runtime_arn
+```
+
+The first apply takes several minutes. Then, in DuploCloud AI, open Admin > Agent SDKs, add or edit the agent, choose
+the connection type Amazon Bedrock AgentCore, and enter `runtime_arn` as its Runtime ARN. Destroy this root before
+`app`. [`modules/agentcore/README.md`](modules/agentcore/README.md) has the details and troubleshooting.
 
 ## Outputs
 
@@ -165,6 +208,8 @@ Bedrock LLM provider that first-run setup creates), and the sensitive `secrets` 
   values are passed in memory.
 - The JWT shared secret and the MongoDB root password are generated (`random_password`) and kept in state.
   Protect the state bucket accordingly (encryption, versioning, restricted access).
+- The `agentcore` root reads the Helpdesk's Secret from the cluster. Its state and its saved plan hold every key of
+  that Secret, so protect the state in the same way and delete the plan file after the apply.
 - Provider versions and checksums are pinned by the committed `.terraform.lock.hcl` in each root.
 - **Adopted resources are never modified.** With `cluster.mode = "existing"`, the `addons` layer does not
   attach anything to the cluster's node role (the platform output `node_role_managed` is `false`). The Helpdesk
@@ -186,6 +231,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). Please do not open a 
 ```bash
 cd platform && tofu init -backend=false && tofu test
 cd ../app   && tofu init -backend=false && tofu test
+cd ../agentcore && tofu init -backend=false && tofu test
 ```
 
 The tests use mock providers and cover every layer mode; they need no AWS account. CI also runs

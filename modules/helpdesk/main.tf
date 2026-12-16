@@ -1,7 +1,7 @@
 locals {
   # Bedrock actions for the LLM role the backend assumes per ticket turn (the Bedrock LLM provider). Matches the ai-ops
   # install skill's agent policy, plus Converse*. The agent's own role, a fallback when no LLM provider is set up,
-  # keeps inference only.
+  # keeps inference and guardrails only.
   bedrock_actions = [
     "bedrock:InvokeModel",
     "bedrock:InvokeModelWithResponseStream",
@@ -163,7 +163,9 @@ resource "aws_iam_policy" "helpdesk_agent_bedrock" {
           "bedrock:InvokeModel",
           "bedrock:InvokeModelWithResponseStream",
           "bedrock:Converse",
-          "bedrock:ConverseStream"
+          "bedrock:ConverseStream",
+          # Without it, Bedrock refuses every model call of a ticket that has a guardrail.
+          "bedrock:ApplyGuardrail"
         ]
         Resource = "*"
       }

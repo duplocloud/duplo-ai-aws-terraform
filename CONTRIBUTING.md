@@ -6,6 +6,7 @@
 tofu fmt -recursive
 cd platform && tofu init -backend=false && tofu validate && tofu test
 cd ../app   && tofu init -backend=false && tofu validate && tofu test
+cd ../agentcore && tofu init -backend=false && tofu validate && tofu test
 cd .. && tflint --init && tflint --recursive --config "$PWD/.tflint.hcl"
 ```
 
@@ -64,7 +65,7 @@ plan destructive for no reason.
 After changing a `required_providers` block, regenerate the lock files for all supported platforms:
 
 ```bash
-for r in platform app; do
+for r in platform app agentcore; do
   (cd $r && tofu init -backend=false -upgrade && tofu providers lock \
      -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_amd64 -platform=darwin_arm64)
 done

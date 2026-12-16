@@ -601,8 +601,9 @@ run "first_run_setup_llm_role" {
   assert {
     condition = toset(jsondecode(module.helpdesk.agent_bedrock_policy).Statement[0].Action) == toset([
       "bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream",
+      "bedrock:ApplyGuardrail",
     ])
-    error_message = "the agent's own role keeps inference only; the wider list is for the LLM role"
+    error_message = "the agent's own role keeps inference and guardrails only; the wider list is for the LLM role"
   }
 }
 
