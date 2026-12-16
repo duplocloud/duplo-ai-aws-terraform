@@ -266,6 +266,11 @@ resource "aws_bedrockagentcore_agent_runtime" "this" {
   # check on the default port 8080. terraform_data.runtime_configuration moves it to V2.
   platform_version = "V1"
 
+  # A placeholder: terraform_data.runtime_configuration sends the real token. It only marks the
+  # value as secret in the state. The provider reads the variables back, so without the mark a
+  # destroy, or a plan that replaces the runtime, prints the token.
+  environment_variables = { CCA_API_AUTH_TOKEN = sensitive("set by runtime_configuration") }
+
   agent_runtime_artifact {
     container_configuration {
       container_uri = var.container_image_uri
