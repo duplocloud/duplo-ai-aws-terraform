@@ -138,7 +138,7 @@ data "aws_iam_policy_document" "runtime" {
 
   statement {
     sid     = "InvokeModels"
-    actions = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
+    actions = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:ApplyGuardrail"]
     # Any Region: cross-Region inference profiles send requests to models in other Regions.
     resources = [
       "arn:${local.partition}:bedrock:*::foundation-model/*",

@@ -31,6 +31,7 @@ Only what the agent needs:
 | `logs:CreateLogStream`, `logs:PutLogEvents` | the log streams in those groups | same |
 | `logs:DescribeLogGroups` | log groups in this account and Region (read-only) | part of AWS's documented execution role |
 | `bedrock:InvokeModel`, `bedrock:InvokeModelWithResponseStream` | foundation models in any Region; this account's Bedrock resources (inference profiles) | model calls when the backend sends no LLM provider credentials. Any model, because the agent can use other models than Claude; any Region, for cross-Region inference profiles |
+| `bedrock:ApplyGuardrail` | this account's guardrails, in any Region | a ticket with a Bedrock guardrail, when the backend sends no LLM provider credentials. Without it, Bedrock refuses every model call of that ticket (HTTP 403) |
 | `bedrock:ListInferenceProfiles`, `bedrock:GetInferenceProfile` | `*` (read-only) | the Claude CLI calls them when it starts |
 | `elasticfilesystem:ClientMount`, `elasticfilesystem:ClientWrite` | the file system, **only through the access point** (`elasticfilesystem:AccessPointArn` condition) | the EFS mount |
 | `elasticfilesystem:DescribeMountTargets`, `DescribeAccessPoints`, `DescribeFileSystems` | the file system and the access point (read-only) | AgentCore checks the EFS setup |
@@ -314,8 +315,9 @@ Non-ticket calls (titles, embeddings, the network-policy page, dashboards) go to
 2. **No input for other secrets.** The chart gives the pod `LANGFUSE_*` and `AZURE_*` keys. The
    chart's Langfuse host is an in-cluster Service, which the microVM cannot reach anyway. An
    install that needs one of them needs a sensitive input like `agent_api_token`.
-3. Permissions are the agent's minimum. If the install's agent pod role has more (for example for
-   Bedrock guardrails), add them.
+3. Permissions are the agent's minimum. If the install's agent pod role has more, add them. Two
+   guardrail cases also need more: a guardrail in another account (`bedrock:ApplyGuardrail` on its
+   ARN), and one encrypted with your own KMS key (`kms:Decrypt` on the key).
 4. Subnets in `use1-az6` (an Availability Zone that only V2 supports) fail step 1, the V1 create.
 5. Changing `name` replaces the runtime, so its ARN changes. Update the agent's Runtime ARN.
 6. Not set: `allowedPorts` (session endpoints), `requestHeaderConfiguration`,

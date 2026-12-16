@@ -1,5 +1,4 @@
-# The provider reads the runtime's environment variables back. Without the secret mark on the token,
-# a destroy and a plan that replaces the runtime print it.
+# What modules/agentcore must keep. The other tests plan the root, which cannot see inside the module.
 # Mock-only: mocked resources get random ARNs that fail provider ARN validation.
 mock_provider "aws" {
   mock_resource "aws_iam_role" {
@@ -11,12 +10,15 @@ mock_provider "aws" {
   mock_data "aws_region" {
     defaults = { region = "us-east-1" }
   }
+  mock_data "aws_partition" {
+    defaults = { partition = "aws" }
+  }
   mock_data "aws_iam_policy_document" {
     defaults = { json = "{}" }
   }
 }
 
-run "token_is_marked_secret" {
+run "module" {
   command = plan
 
   module {
@@ -33,8 +35,20 @@ run "token_is_marked_secret" {
     agent_api_token         = "agent-token-value"
   }
 
+  # The provider reads the runtime's environment variables back. Without the secret mark on the token,
+  # a destroy and a plan that replaces the runtime print it.
   assert {
     condition     = issensitive(aws_bedrockagentcore_agent_runtime.this.environment_variables["CCA_API_AUTH_TOKEN"])
     error_message = "the runtime must carry the token as a secret value, or destroy prints it"
+  }
+
+  # A ticket without LLM provider credentials uses this role. If the ticket has a guardrail, Bedrock
+  # refuses every model call without this permission.
+  assert {
+    condition = anytrue([
+      for s in data.aws_iam_policy_document.runtime.statement :
+      contains(s.actions, "bedrock:ApplyGuardrail") && contains(s.resources, "arn:aws:bedrock:*:123456789012:*")
+    ])
+    error_message = "the runtime's role must be able to apply this account's Bedrock guardrails"
   }
 }
