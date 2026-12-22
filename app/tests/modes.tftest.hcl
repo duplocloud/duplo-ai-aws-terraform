@@ -229,6 +229,33 @@ run "local_login" {
     condition     = yamldecode(module.helpdesk.rendered_values).duploAgent.image == {}
     error_message = "without agent_image_tag the duplo-agent image must use the chart default"
   }
+  assert {
+    condition     = module.helpdesk.upgrader_collector_rbac_chart == "helpdesk-upgrader"
+    error_message = "the default chart upgrade reads the live CronJob and keeps the helpdesk-upgrader chart path"
+  }
+}
+
+# Chart 0.2.24 has no upgrader hook, so the CronJob is absent. The data source
+# fails the plan on a missing object, and this flag skips that read.
+run "chart_without_upgrader_hook" {
+  command = plan
+
+  variables {
+    helpdesk = {
+      mode = "create"
+      values = {
+        login_method            = "local"
+        local_admin_email       = "admin@example.com"
+        chart_version           = "0.2.24"
+        upgrader_collector_rbac = false
+      }
+    }
+  }
+
+  assert {
+    condition     = module.helpdesk.chart_version == "0.2.24" && module.helpdesk.upgrader_collector_rbac_chart == ""
+    error_message = "upgrader_collector_rbac = false must skip the collector RBAC upgrade"
+  }
 }
 
 run "image_tag_overrides" {

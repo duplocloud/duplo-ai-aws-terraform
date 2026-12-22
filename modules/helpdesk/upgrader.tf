@@ -6,7 +6,11 @@
 # self-upgrade can move the release from duplo-helpdesk-upgrader to
 # duplo-ai-upgrader. The collector Role itself is written on the next upgrader run.
 
+# A chart without the upgrader hook never creates this CronJob. kubernetes_resource
+# fails the plan on a missing object, before try() or the precondition run.
 data "kubernetes_resource" "helpdesk_upgrader" {
+  count = var.upgrader_collector_rbac ? 1 : 0
+
   api_version = "batch/v1"
   kind        = "CronJob"
 
@@ -19,14 +23,14 @@ data "kubernetes_resource" "helpdesk_upgrader" {
 }
 
 locals {
-  upgrader_image = try(
-    data.kubernetes_resource.helpdesk_upgrader.object.spec.jobTemplate.spec.template.spec.containers[0].image,
+  upgrader_image = var.upgrader_collector_rbac ? try(
+    data.kubernetes_resource.helpdesk_upgrader[0].object.spec.jobTemplate.spec.template.spec.containers[0].image,
     ""
-  )
-  upgrader_chart_label = try(
-    data.kubernetes_resource.helpdesk_upgrader.object.metadata.labels["helm.sh/chart"],
+  ) : ""
+  upgrader_chart_label = var.upgrader_collector_rbac ? try(
+    data.kubernetes_resource.helpdesk_upgrader[0].object.metadata.labels["helm.sh/chart"],
     ""
-  )
+  ) : ""
   upgrader_chart_version = (
     startswith(local.upgrader_chart_label, "helpdesk-upgrader-")
     ? trimprefix(local.upgrader_chart_label, "helpdesk-upgrader-")
@@ -36,6 +40,8 @@ locals {
 }
 
 resource "helm_release" "upgrader_collector_rbac" {
+  count = var.upgrader_collector_rbac ? 1 : 0
+
   name            = "helpdesk-upgrader"
   repository      = "oci://quay.io/duplocloud"
   chart           = local.upgrader_chart

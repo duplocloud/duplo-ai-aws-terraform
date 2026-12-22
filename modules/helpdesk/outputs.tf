@@ -8,6 +8,11 @@ output "chart_version" {
   value       = helm_release.helpdesk.version
 }
 
+output "upgrader_collector_rbac_chart" {
+  description = "Chart path of the collector RBAC upgrade, or empty when that upgrade is skipped"
+  value       = try(helm_release.upgrader_collector_rbac[0].chart, "")
+}
+
 output "release_status" {
   description = "Helm release status"
   value       = helm_release.helpdesk.status
