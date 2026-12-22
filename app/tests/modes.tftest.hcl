@@ -20,6 +20,7 @@ mock_provider "helm" {}
 # Mock-only: the mock cannot honour `length`, so assertions check the configured length.
 mock_provider "random" {}
 # Mock-only: the ingress status is only known after the ALB controller reconciles.
+# The upgrader CronJob is only known after the bootstrap hook installs it.
 mock_provider "kubernetes" {
   mock_data "kubernetes_ingress_v1" {
     defaults = {
@@ -28,6 +29,31 @@ mock_provider "kubernetes" {
           ingress = [{ hostname = "k8s-helpdesk-abc.us-east-1.elb.amazonaws.com", ip = "" }]
         }]
       }]
+    }
+  }
+  mock_data "kubernetes_resource" {
+    defaults = {
+      object = {
+        metadata = {
+          labels = {
+            "helm.sh/chart"             = "helpdesk-upgrader-0.6.28"
+            "app.kubernetes.io/version" = "0.6.28"
+          }
+        }
+        spec = {
+          jobTemplate = {
+            spec = {
+              template = {
+                spec = {
+                  containers = [{
+                    image = "quay.io/duplocloud/duplo-helpdesk-upgrader:0.6.28"
+                  }]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
