@@ -8,6 +8,15 @@ output "chart_version" {
   value       = helm_release.helpdesk.version
 }
 
+output "upgrader_release" {
+  description = "Upgrader chart path, version, and RBAC flags, or null when that upgrade is skipped (for tests)"
+  value = try({
+    chart   = helm_release.upgrader_collector_rbac[0].chart
+    version = helm_release.upgrader_collector_rbac[0].version
+    set     = { for s in helm_release.upgrader_collector_rbac[0].set : s.name => s.value }
+  }, null)
+}
+
 output "release_status" {
   description = "Helm release status"
   value       = helm_release.helpdesk.status

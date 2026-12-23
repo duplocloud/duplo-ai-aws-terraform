@@ -118,10 +118,11 @@ module "helpdesk" {
   jwt_shared_secret     = random_password.jwt_shared_secret.result
   mongodb_root_password = random_password.mongodb_root_password.result
 
-  release_name       = try(var.helpdesk.values.release_name, null)
-  namespace          = try(var.helpdesk.values.namespace, null)
-  chart_version      = try(var.helpdesk.values.chart_version, null)
-  storage_class_name = try(var.helpdesk.values.storage_class_name, null)
+  release_name            = try(var.helpdesk.values.release_name, null)
+  namespace               = try(var.helpdesk.values.namespace, null)
+  chart_version           = try(var.helpdesk.values.chart_version, null)
+  upgrader_collector_rbac = try(var.helpdesk.values.upgrader_collector_rbac, null)
+  storage_class_name      = try(var.helpdesk.values.storage_class_name, null)
 
   login_method        = try(var.helpdesk.values.login_method, null)
   local_admin_email   = try(var.helpdesk.values.local_admin_email, null)

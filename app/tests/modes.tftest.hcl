@@ -20,6 +20,7 @@ mock_provider "helm" {}
 # Mock-only: the mock cannot honour `length`, so assertions check the configured length.
 mock_provider "random" {}
 # Mock-only: the ingress status is only known after the ALB controller reconciles.
+# The upgrader CronJob is only known after the bootstrap hook installs it.
 mock_provider "kubernetes" {
   mock_data "kubernetes_ingress_v1" {
     defaults = {
@@ -28,6 +29,31 @@ mock_provider "kubernetes" {
           ingress = [{ hostname = "k8s-helpdesk-abc.us-east-1.elb.amazonaws.com", ip = "" }]
         }]
       }]
+    }
+  }
+  mock_data "kubernetes_resource" {
+    defaults = {
+      object = {
+        metadata = {
+          labels = {
+            "helm.sh/chart"             = "helpdesk-upgrader-0.6.28"
+            "app.kubernetes.io/version" = "0.6.28"
+          }
+        }
+        spec = {
+          jobTemplate = {
+            spec = {
+              template = {
+                spec = {
+                  containers = [{
+                    image = "quay.io/duplocloud/duplo-helpdesk-upgrader:0.6.28"
+                  }]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
@@ -202,6 +228,80 @@ run "local_login" {
   assert {
     condition     = yamldecode(module.helpdesk.rendered_values).duploAgent.image == {}
     error_message = "without agent_image_tag the duplo-agent image must use the chart default"
+  }
+  assert {
+    condition     = module.helpdesk.upgrader_release.chart == "helpdesk-upgrader" && module.helpdesk.upgrader_release.version == "0.6.28"
+    error_message = "the default chart upgrade reads the live CronJob and keeps the helpdesk-upgrader chart path and version"
+  }
+  assert {
+    condition = (
+      module.helpdesk.upgrader_release.set["rbac.clusterScope"] == "true"
+      && module.helpdesk.upgrader_release.set["rbac.clusterScopeExtensions.collectorK8s"] == "true"
+      && module.helpdesk.upgrader_release.set["rbac.namespaceScopeExtensions.collectorK8s"] == "true"
+    )
+    error_message = "a default install turns clusterScope and both collector Kubernetes grants on"
+  }
+}
+
+run "upgrader_duplo_ai_chart" {
+  command = apply
+
+  override_data {
+    target = module.helpdesk.data.kubernetes_resource.helpdesk_upgrader[0]
+    values = {
+      object = {
+        metadata = {
+          labels = {
+            "helm.sh/chart"             = "helpdesk-upgrader-0.6.28"
+            "app.kubernetes.io/version" = "0.6.28"
+          }
+        }
+        spec = {
+          jobTemplate = {
+            spec = {
+              template = {
+                spec = {
+                  containers = [{
+                    image = "quay.io/duplocloud/duplo-ai-upgrader:0.6.28"
+                  }]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      module.helpdesk.upgrader_release.chart == "duplo-ai-upgrader-chart"
+      && module.helpdesk.upgrader_release.version == "0.6.28"
+    )
+    error_message = "a duplo-ai-upgrader image uses the duplo-ai-upgrader-chart path and keeps the installed chart version"
+  }
+}
+
+# Chart 0.2.24 has no upgrader hook, so the CronJob is absent. The data source
+# fails the plan on a missing object, and this flag skips that read.
+run "chart_without_upgrader_hook" {
+  command = plan
+
+  variables {
+    helpdesk = {
+      mode = "create"
+      values = {
+        login_method            = "local"
+        local_admin_email       = "admin@example.com"
+        chart_version           = "0.2.24"
+        upgrader_collector_rbac = false
+      }
+    }
+  }
+
+  assert {
+    condition     = module.helpdesk.chart_version == "0.2.24" && module.helpdesk.upgrader_release == null
+    error_message = "upgrader_collector_rbac = false must skip the collector RBAC upgrade"
   }
 }
 
