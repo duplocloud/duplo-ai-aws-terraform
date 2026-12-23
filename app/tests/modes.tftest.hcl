@@ -230,8 +230,55 @@ run "local_login" {
     error_message = "without agent_image_tag the duplo-agent image must use the chart default"
   }
   assert {
-    condition     = module.helpdesk.upgrader_collector_rbac_chart == "helpdesk-upgrader"
-    error_message = "the default chart upgrade reads the live CronJob and keeps the helpdesk-upgrader chart path"
+    condition     = module.helpdesk.upgrader_release.chart == "helpdesk-upgrader" && module.helpdesk.upgrader_release.version == "0.6.28"
+    error_message = "the default chart upgrade reads the live CronJob and keeps the helpdesk-upgrader chart path and version"
+  }
+  assert {
+    condition = (
+      module.helpdesk.upgrader_release.set["rbac.clusterScope"] == "true"
+      && module.helpdesk.upgrader_release.set["rbac.clusterScopeExtensions.collectorK8s"] == "true"
+      && module.helpdesk.upgrader_release.set["rbac.namespaceScopeExtensions.collectorK8s"] == "true"
+    )
+    error_message = "a default install turns clusterScope and both collector Kubernetes grants on"
+  }
+}
+
+run "upgrader_duplo_ai_chart" {
+  command = apply
+
+  override_data {
+    target = module.helpdesk.data.kubernetes_resource.helpdesk_upgrader[0]
+    values = {
+      object = {
+        metadata = {
+          labels = {
+            "helm.sh/chart"             = "helpdesk-upgrader-0.6.28"
+            "app.kubernetes.io/version" = "0.6.28"
+          }
+        }
+        spec = {
+          jobTemplate = {
+            spec = {
+              template = {
+                spec = {
+                  containers = [{
+                    image = "quay.io/duplocloud/duplo-ai-upgrader:0.6.28"
+                  }]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      module.helpdesk.upgrader_release.chart == "duplo-ai-upgrader-chart"
+      && module.helpdesk.upgrader_release.version == "0.6.28"
+    )
+    error_message = "a duplo-ai-upgrader image uses the duplo-ai-upgrader-chart path and keeps the installed chart version"
   }
 }
 
@@ -253,7 +300,7 @@ run "chart_without_upgrader_hook" {
   }
 
   assert {
-    condition     = module.helpdesk.chart_version == "0.2.24" && module.helpdesk.upgrader_collector_rbac_chart == ""
+    condition     = module.helpdesk.chart_version == "0.2.24" && module.helpdesk.upgrader_release == null
     error_message = "upgrader_collector_rbac = false must skip the collector RBAC upgrade"
   }
 }

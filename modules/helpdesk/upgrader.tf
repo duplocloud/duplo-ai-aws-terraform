@@ -36,6 +36,8 @@ locals {
     ? trimprefix(local.upgrader_chart_label, "helpdesk-upgrader-")
     : ""
   )
+  # Published at oci://quay.io/duplocloud/duplo-ai-upgrader-chart. Chart.yaml name stays helpdesk-upgrader,
+  # so the helm.sh/chart label keeps that prefix.
   upgrader_chart = strcontains(local.upgrader_image, "duplo-ai-upgrader") ? "duplo-ai-upgrader-chart" : "helpdesk-upgrader"
 }
 
